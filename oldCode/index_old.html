@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Digital Library</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef1f5;
+            padding: 20px;
+        }
+        h1, h2 {
+            text-align: center;
+            color: #2c3e50;
+        }
+        .form-box {
+            width: 350px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        input, button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+        }
+        button {
+            background: #2c3e50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #1a242f;
+        }
+        .book-list {
+            width: 80%;
+            margin: 20px auto;
+        }
+        .book {
+            background: #fff;
+            padding: 15px;
+            border-left: 5px solid #2c3e50;
+            margin-bottom: 12px;
+            border-radius: 6px;
+        }
+        .delete {
+            background: crimson;
+            color: white;
+            border: none;
+            padding: 7px 10px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>📚 Digital Library</h1>
+
+    <div class="form-box">
+        <h2>Add New Book</h2>
+        <form id="bookForm">
+            <input type="text" id="title" placeholder="Book Title" required>
+            <input type="text" id="author" placeholder="Author Name" required>
+            <input type="number" id="year" placeholder="Published Year" required>
+            <button type="submit">Add Book</button>
+        </form>
+    </div>
+
+    <h2>Available Books</h2>
+    <div id="bookList" class="book-list"></div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", showBooks);
+        document.getElementById("bookForm").addEventListener("submit", addBook);
+
+        function addBook(e) {
+            e.preventDefault();
+
+            let title = document.getElementById("title").value;
+            let author = document.getElementById("author").value;
+            let year = document.getElementById("year").value;
+
+            let book = { title, author, year };
+            let books = JSON.parse(localStorage.getItem("books")) || [];
+            books.push(book);
+
+            localStorage.setItem("books", JSON.stringify(books));
+            showBooks();
+
+            document.getElementById("bookForm").reset();
+        }
+
+        function showBooks() {
+            let books = JSON.parse(localStorage.getItem("books")) || [];
+            let list = document.getElementById("bookList");
+            list.innerHTML = "";
+
+            books.forEach((book, index) => {
+                let div = document.createElement("div");
+                div.className = "book";
+                div.innerHTML = `
+                    <h3>${book.title}</h3>
+                    <p><strong>Author:</strong> ${book.author}</p>
+                    <p><strong>Year:</strong> ${book.year}</p>
+                    <button class="delete" onclick="deleteBook(${index})">Delete</button>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function deleteBook(index) {
+            let books = JSON.parse(localStorage.getItem("books")) || [];
+            books.splice(index, 1);
+            localStorage.setItem("books", JSON.stringify(books));
+            showBooks();
+        }
+    </script>
+
+</body>
+</html>

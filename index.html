@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Library - E-Book Manager</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f5f9;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background: #3f51b5;
+            padding: 20px;
+            text-align: center;
+            color: white;
+            font-size: 28px;
+        }
+
+        .container {
+            width: 85%;
+            margin: auto;
+            margin-top: 30px;
+        }
+
+        .add-book-form {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .add-book-form input {
+            width: 30%; /* Adjusted width for 4 inputs */
+            padding: 10px;
+            margin: 8px;
+            font-size: 16px;
+        }
+        /* New style for the link input to make it wider if needed, or keep 30% */
+        .add-book-form #link {
+             width: 63%; /* Wider for link */
+        }
+
+        .add-book-form button {
+            padding: 10px 20px;
+            background: #3f51b5;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        .add-book-form button:hover {
+            background: #334296;
+        }
+
+        h2 {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .search-box {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 50%;
+            padding: 10px;
+            font-size: 16px;
+        }
+
+        table {
+            width: 100%;
+            background: white;
+            border-collapse: collapse;
+            margin-top: 10px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        table th, table td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        table th {
+            background: #3f51b5;
+            color: white;
+        }
+        
+        /* Style for the clickable book title */
+        .book-link {
+            cursor: pointer;
+            color: #3f51b5;
+            text-decoration: underline;
+        }
+
+        .delete-btn {
+            background: red;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .delete-btn:hover {
+            background: darkred;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>📚 Digital Library – E-Book Manager</header>
+
+<div class="container">
+
+    <div class="add-book-form">
+        <h3>Add New Book</h3>
+        <input type="text" id="title" placeholder="Book Title">
+        <input type="text" id="author" placeholder="Author Name">
+        <input type="text" id="year" placeholder="Published Year">
+        <input type="url" id="link" placeholder="Book Link (e.g., https://example.com/book.pdf)">
+        <button onclick="addBook()">Add Book</button>
+    </div>
+
+    <h2>Available Books</h2>
+
+    <div class="search-box">
+        <input type="text" id="search" placeholder="Search by title or author..." onkeyup="searchBooks()">
+    </div>
+
+    <table id="booksTable">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Book Title</th>
+                <th>Author</th>
+                <th>Year</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+</div>
+
+<script>
+    // Load books from LocalStorage
+    document.addEventListener("DOMContentLoaded", loadBooks);
+
+    // Add a book
+    function addBook() {
+        let title = document.getElementById("title").value.trim();
+        let author = document.getElementById("author").value.trim();
+        let year = document.getElementById("year").value.trim();
+        // Get the new link value
+        let link = document.getElementById("link").value.trim();
+
+        if (title === "" || author === "" || year === "" || link === "") {
+            alert("Please fill all the fields, including the Book Link.");
+            return;
+        }
+
+        let book = {
+            title: title,
+            author: author,
+            year: year,
+            // Save the link
+            link: link
+        };
+
+        let books = JSON.parse(localStorage.getItem("books")) || [];
+        books.push(book);
+        localStorage.setItem("books", JSON.stringify(books));
+
+        // Clear inputs
+        document.getElementById("title").value = "";
+        document.getElementById("author").value = "";
+        document.getElementById("year").value = "";
+        document.getElementById("link").value = ""; // Clear link input
+
+        loadBooks();
+    }
+
+    // Load all books into table
+    function loadBooks() {
+        let books = JSON.parse(localStorage.getItem("books")) || [];
+        let table = document.querySelector("#booksTable tbody");
+        table.innerHTML = "";
+
+        books.forEach((book, index) => {
+            // Create a clickable title using an anchor tag and the book link
+            let clickableTitle = `<span class="book-link" onclick="openBookLink('${book.link}')">${book.title}</span>`;
+            
+            let row = `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${clickableTitle}</td>
+                    <td>${book.author}</td>
+                    <td>${book.year}</td>
+                    <td><button class="delete-btn" onclick="deleteBook(${index})">Delete</button></td>
+                </tr>
+            `;
+            table.innerHTML += row;
+        });
+    }
+
+    // New function to open the book link
+    function openBookLink(link) {
+        // Simple check to ensure a link is present
+        if(link) {
+            window.open(link, '_blank'); // Opens the link in a new tab
+        } else {
+            alert("No link available for this book.");
+        }
+    }
+
+    // Delete book
+    function deleteBook(index) {
+        let books = JSON.parse(localStorage.getItem("books"));
+        books.splice(index, 1);
+        localStorage.setItem("books", JSON.stringify(books));
+        loadBooks();
+    }
+
+    // Search books
+    function searchBooks() {
+        let input = document.getElementById("search").value.toLowerCase();
+        let rows = document.querySelectorAll("#booksTable tbody tr");
+
+        rows.forEach(row => {
+            // Children[1] is the Book Title cell, which now contains the span with the title
+            let titleElement = row.children[1].querySelector('.book-link');
+            let title = titleElement ? titleElement.textContent.toLowerCase() : '';
+            let author = row.children[2].textContent.toLowerCase();
+
+            if (title.includes(input) || author.includes(input)) {
+                row.style.display = "";
+            } else {
+                row.style.display = "none";
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
